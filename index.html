@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trung tâm Dữ liệu và Tình báo Thị trường BYD NEG">
+  <title>BYD NEG · Market Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="setup" class="screen hidden">
+    <section class="setup-card">
+      <div class="logo">BYD</div>
+      <span class="kicker">CẤU HÌNH MỘT LẦN</span>
+      <h1>Kết nối Supabase</h1>
+      <p>Mở file <strong>config.js</strong>, dán Project URL và Publishable key của Supabase rồi tải file lên GitHub lại.</p>
+      <pre>window.BYD_CONFIG = {
+  supabaseUrl: "https://...supabase.co",
+  supabaseKey: "sb_publishable_..."
+};</pre>
+    </section>
+  </div>
+
+  <div id="login" class="login-page hidden">
+    <section class="login-story">
+      <div class="brand"><div class="logo">BYD</div><div><strong>NEG Intelligence</strong><small>Mekong Delta</small></div></div>
+      <div class="story-copy"><span class="kicker">TRUNG TÂM DỮ LIỆU NỘI BỘ</span><h1>Hiểu thị trường.<br>Ra quyết định nhanh hơn.</h1><p>Một nguồn dữ liệu thống nhất cho địa bàn, showroom, trạm sạc, sản phẩm và marketing tại Đồng bằng sông Cửu Long.</p></div>
+      <div class="story-stats"><div><strong>13</strong><span>Tỉnh legacy</span></div><div><strong>05</strong><span>Showroom</span></div><div><strong>19+</strong><span>Điểm sạc</span></div></div>
+    </section>
+    <section class="login-panel">
+      <form id="loginForm" class="login-form">
+        <span class="kicker">BYD NEG · ADMIN PORTAL</span><h2>Chào mừng trở lại</h2><p>Đăng nhập để quản lý và cập nhật dữ liệu.</p>
+        <label>Email<input id="email" type="email" placeholder="admin@bydneg.vn" required></label>
+        <label>Mật khẩu<input id="password" type="password" placeholder="••••••••" required></label>
+        <div id="loginError" class="error hidden"></div>
+        <button class="primary" type="submit">Đăng nhập <span>→</span></button>
+      </form>
+    </section>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">BYD</div><div><strong>NEG Intelligence</strong><small>Mekong Delta</small></div></div>
+      <nav id="nav">
+        <button data-view="overview" class="active">▦ <span>Tổng quan</span></button>
+        <p>DỮ LIỆU QUẢN TRỊ</p>
+        <button data-view="provinces">⌖ <span>Tỉnh & địa bàn</span><b id="count-provinces">0</b></button>
+        <button data-view="showrooms">▣ <span>Showroom</span><b id="count-showrooms">0</b></button>
+        <button data-view="chargers">ϟ <span>Trạm sạc</span><b id="count-chargers">0</b></button>
+        <button data-view="models">◇ <span>Mẫu xe</span><b id="count-models">0</b></button>
+        <button data-view="marketing_plans">↗ <span>Marketing</span><b id="count-marketing_plans">0</b></button>
+      </nav>
+      <div class="account"><div><span id="avatar">A</span><p><strong>Quản trị viên</strong><small id="userEmail"></small></p></div><button id="logout">Đăng xuất</button></div>
+    </aside>
+    <main class="main">
+      <header><button id="menuBtn" class="menu">☰</button><div><span>TRUNG TÂM DỮ LIỆU & TÌNH BÁO THỊ TRƯỜNG</span><h1 id="pageTitle">Tổng quan điều hành</h1></div><button id="refresh" class="secondary">↻ Đồng bộ</button></header>
+      <div id="notice" class="notice hidden"></div>
+      <section id="overviewView" class="content">
+        <article class="hero"><div><span class="kicker">DỮ LIỆU NỘI BỘ · 13 TỈNH LEGACY</span><h2>Thị trường Đồng bằng<br>trong một góc nhìn.</h2><p>Theo dõi địa bàn, hạ tầng, sản phẩm và ưu tiên marketing của BYD NEG trên cùng một hệ thống.</p></div><div class="hero-ring"><strong>BYD NEG</strong><span>5 lớp dữ liệu liên kết</span></div></article>
+        <div id="kpis" class="kpi-grid"></div>
+        <div class="dashboard-grid"><article class="card chart-card"><div class="card-head"><div><span>NHU CẦU THEO ĐỊA BÀN</span><h3>Top khách tiềm năng 6 tháng</h3></div></div><div id="leadChart" class="bars"></div></article><article class="card"><div class="card-head"><div><span>CƠ SỞ DỮ LIỆU</span><h3>Độ phủ dữ liệu</h3></div></div><div id="coverage" class="coverage"></div></article></div>
+      </section>
+      <section id="tableView" class="content hidden">
+        <div class="toolbar"><div class="search"><span>⌕</span><input id="search" placeholder="Tìm kiếm…"></div><div><button id="exportBtn" class="secondary">↓ Xuất CSV</button><button id="addBtn" class="primary">＋ Thêm dữ liệu</button></div></div>
+        <article class="table-card"><div class="table-meta"><strong id="rowCount">0 bản ghi</strong><span>Cập nhật trực tiếp trên Supabase</span></div><div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></article>
+      </section>
+    </main>
+  </div>
+
+  <div id="overlay" class="overlay hidden"></div>
+  <aside id="drawer" class="drawer hidden"><div class="drawer-head"><div><span id="drawerKicker">THÊM MỚI</span><h2 id="drawerTitle">Thêm dữ liệu</h2></div><button id="closeDrawer">×</button></div><form id="editForm"><div id="formFields" class="form-fields"></div><div id="formError" class="error hidden"></div><div class="drawer-actions"><button id="cancelEdit" class="secondary" type="button">Huỷ</button><button class="primary" type="submit">Lưu dữ liệu</button></div></form></aside>
+  <div id="confirmModal" class="modal hidden"><div class="delete-icon">♲</div><h3>Xoá dữ liệu?</h3><p id="confirmText"></p><div><button id="cancelDelete" class="secondary">Huỷ</button><button id="confirmDelete" class="danger">Xoá</button></div></div>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
