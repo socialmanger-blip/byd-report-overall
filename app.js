@@ -60,7 +60,8 @@ if (!configured) {
   }
   function renderTable(){
     const def=defs[current], q=$("search").value.toLowerCase(), rows=data[current].filter(r=>Object.values(r).some(v=>String(v??"").toLowerCase().includes(q)));
-    $("rowCount").textContent=rows.length+" bản ghi"; $("tableHead").innerHTML=`<tr>${def.cols.map(c=>`<th>${labels[c]||c}</th>`).join("")}<th>Thao tác</th></tr>`;
+    const localLabels=def.fields.reduce((a,f)=>({...a,[f[0]]:f[1]}),{});
+    $("rowCount").textContent=rows.length+" bản ghi"; $("tableHead").innerHTML=`<tr>${def.cols.map(c=>`<th>${localLabels[c]||c}</th>`).join("")}<th>Thao tác</th></tr>`;
     $("tableBody").innerHTML=rows.length?rows.map(r=>`<tr>${def.cols.map(c=>`<td class="${c==='name'||c==='province_name'?'main-cell':''}">${fmt(c,r[c])}</td>`).join("")}<td class="actions"><button data-edit="${r.id}">✎</button><button data-delete="${r.id}">♲</button></td></tr>`).join(""):`<tr><td colspan="${def.cols.length+1}" class="empty">Chưa có dữ liệu.</td></tr>`;
     document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openDrawer(data[current].find(r=>r.id===b.dataset.edit)));
     document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>askDelete(data[current].find(r=>r.id===b.dataset.delete)));
@@ -74,7 +75,7 @@ if (!configured) {
   async function save(e){e.preventDefault();const fd=new FormData(e.target),payload={};defs[current].fields.forEach(f=>{let v=fd.get(f[0]);if(f[2]==="number")v=v===""?null:Number(v);if(f[2]==="boolean")v=v==="true";payload[f[0]]=v;});const result=editRow?await supabase.from(current).update(payload).eq("id",editRow.id):await supabase.from(current).insert(payload);if(result.error){$("formError").textContent=result.error.message;show("formError");return;}closeDrawer();notify(editRow?"Đã cập nhật dữ liệu.":"Đã thêm dữ liệu.");await loadAll();}
   function askDelete(row){deleteRow=row;$("confirmText").innerHTML=`Bạn sắp xoá <strong>${esc(row.name||row.province_name||"bản ghi này")}</strong>.`;show("overlay");show("confirmModal");}
   async function remove(){const {error}=await supabase.from(current).delete().eq("id",deleteRow.id);hide("overlay");hide("confirmModal");if(error)return notify(error.message,true);notify("Đã xoá dữ liệu.");await loadAll();}
-  function exportCsv(){const fields=defs[current].fields.map(f=>f[0]),quote=v=>`"${String(v??"").replaceAll('"','""')}"`,csv="\uFEFF"+fields.map(k=>quote(labels[k])).join(",")+"\n"+data[current].map(r=>fields.map(k=>quote(r[k])).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`byd-neg-${current}.csv`;a.click();}
+  function exportCsv(){const def=defs[current],fields=def.fields.map(f=>f[0]),localLabels=def.fields.reduce((a,f)=>({...a,[f[0]]:f[1]}),{}),quote=v=>`"${String(v??"").replaceAll('"','""')}"`,csv="\uFEFF"+fields.map(k=>quote(localLabels[k])).join(",")+"\n"+data[current].map(r=>fields.map(k=>quote(r[k])).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`byd-neg-${current}.csv`;a.click();}
   function fmt(k,v){if(v===null||v===undefined||v==="")return"—";if(k==="google_maps_url")return`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">Mở bản đồ ↗</a>`;if(typeof v==="boolean")return v?"Có":"Không";if(typeof v==="number")return v.toLocaleString("vi-VN")+(k==="urban_rate"?"%":"");return esc(v);}
   function esc(v){return String(v).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
   function notify(msg,bad=false){$("notice").textContent=msg;$("notice").classList.toggle("bad",bad);show("notice");setTimeout(()=>hide("notice"),3000);}
